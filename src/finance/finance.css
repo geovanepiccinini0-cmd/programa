@@ -11,3 +11,11 @@
 .birthday-reminder li{padding:16px 0;border-top:1px solid var(--border)}
 .birthday-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 .birthday-actions a{display:inline-block;text-decoration:none;padding:10px 14px;border-radius:8px}
+
+.fin-summary-icon{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:6px;border:1px solid var(--border);border-radius:8px;background:transparent;color:var(--navy);cursor:pointer}
+.fin-summary-icon:hover{background:var(--bg,#f3f6f8)}
+.fin-summary-dialog{width:min(520px,calc(100vw - 32px));max-height:85vh;overflow:auto;padding:24px;border:1px solid var(--border);border-radius:16px;background:var(--surface,#fff);color:var(--navy,#20364b);box-shadow:0 20px 70px #142b4433}
+.fin-summary-dialog::backdrop{background:#142b4470}
+.fin-summary-dialog h2{margin:0 0 16px;font-size:20px}
+.fin-summary-dialog textarea{box-sizing:border-box;width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;font:inherit;line-height:1.6;resize:vertical;color:inherit;background:var(--surface,#fff)}
+.fin-summary-dialog p{min-height:1.5em;font-size:14px}

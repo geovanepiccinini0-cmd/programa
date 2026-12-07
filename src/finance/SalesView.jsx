@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import ConsortiumSalesReport from './ConsortiumSalesReport.jsx';
+import SaleSummaryButton from './SaleSummaryButton.jsx';
 import SaleRecovery from './SaleRecovery.jsx';
 import { SettlementEditor, SettlementReport, validateSettlement } from './ContemplatedSettlement.jsx';
 import { canConfirmHistoricalRule, historicalRuleConfirmation, hasHistoricalRuleConfirmation } from './historicalSales.js';
@@ -11,7 +12,7 @@ import { Field, Amount, Panel, Table, Empty, Status, Kpis } from './ui.jsx';
 const blankSale=()=>({id:uid(),name:'',product:'Carta Contemplada',channel:'Não informado',soldAt:businessDate(),firstDue:'',credit:'',saleValue:'',costValue:'',officePercent:50,administratorId:'',modality:'Imóveis',plan:'Parcela integral',ruleId:'',status:'draft',installments:[]});
 const toForm=s=>({...s,credit:s.credit==null||s.credit===''?'':s.credit/100,saleValue:s.saleValue==null||s.saleValue===''?'':s.saleValue/100,costValue:s.costValue==null||s.costValue===''?'':s.costValue/100,firstDue:s.firstDue || ''});
 export default function SalesView({state,commit,run,saving,month,setMonth,leads=[]}) {
-  const [editing,setEditing]=useState(null),[query,setQuery]=useState(''),[scope,setScope]=useState('all'),[report,setReport]=useState(new URLSearchParams(window.location.search).has('consorcios')),[reportType,setReportType]=useState(new URLSearchParams(window.location.search).has('consorcios')?'consortium':'contemplated');
+  const [editing,setEditing]=useState(null),[query,setQuery]=useState(''),[scope,setScope]=useState('all'),[report,setReport]=useState(['consorcios','resumo'].some(key=>new URLSearchParams(window.location.search).has(key))),[reportType,setReportType]=useState(new URLSearchParams(window.location.search).has('consorcios')?'consortium':'contemplated');
   const all=state.sales.filter(s=>s.name.toLowerCase().includes(query.toLowerCase()) && (scope==='all'||s.status===scope));
   const closed=state.sales.filter(s=>s.status==='confirmed'&&monthOf(s.soldAt)===month);
   const contemplated=closed.filter(s=>s.product==='Carta Contemplada');
@@ -58,8 +59,8 @@ export default function SalesView({state,commit,run,saving,month,setMonth,leads=
     {report&&<Field label="Tipo de demonstrativo"><select value={reportType} onChange={e=>setReportType(e.target.value)}><option value="contemplated">Cartas contempladas</option><option value="consortium">Consórcios</option></select></Field>}
     {report&&reportType==='consortium'&&<ConsortiumSalesReport state={state} month={month}/>}
     {report&&reportType==='contemplated'&&<Panel title="Demonstrativo mensal · Contempladas"  note="Divisão comercial antes de despesas próprias. Repasse apurado não significa repasse pago.">
-      <Table headers={['Cliente / fechamento','Crédito','Venda da cota','Custo','Comissão','Escritório / você','Escritório','Geovane']} foot={<tr><th>Total</th><td>{money(sum(contemplated,'credit'))}</td><td>{money(sum(contemplated,'saleValue'))}</td><td>{money(sum(contemplated,'costValue'))}</td><td>{money(sum(contemplated,'gross'))}</td><td>Por venda</td><td>{money(sum(contemplated,'office'))}</td><td>{money(sum(contemplated,'own'))}</td></tr>}>
-        {contemplated.map(s=><tr key={s.id}><th scope="row">{s.name}<small>{dateLabel(s.soldAt)}</small>{s.supplier&&<small>Parceiro: {s.supplier}</small>}</th><td>{money(s.credit)}</td><td>{money(s.saleValue)}</td><td>{money(s.costValue)}</td><td>{money(s.gross)}</td><td>{s.officePercent}% / {100-s.officePercent}%</td><td>{money(s.office)}</td><td>{money(s.own)}</td></tr>)}
+      <Table headers={['Cliente / fechamento','Crédito','Venda da cota','Custo','Comissão','Escritório / você','Escritório','Geovane','Resumo']} foot={<tr><th>Total</th><td>{money(sum(contemplated,'credit'))}</td><td>{money(sum(contemplated,'saleValue'))}</td><td>{money(sum(contemplated,'costValue'))}</td><td>{money(sum(contemplated,'gross'))}</td><td>Por venda</td><td>{money(sum(contemplated,'office'))}</td><td>{money(sum(contemplated,'own'))}</td><td></td></tr>}>
+        {contemplated.map(s=><tr key={s.id}><th scope="row">{s.name}<small>{dateLabel(s.soldAt)}</small>{s.supplier&&<small>Parceiro: {s.supplier}</small>}</th><td>{money(s.credit)}</td><td>{money(s.saleValue)}</td><td>{money(s.costValue)}</td><td>{money(s.gross)}</td><td>{s.officePercent}% / {100-s.officePercent}%</td><td>{money(s.office)}</td><td>{money(s.own)}</td><td><SaleSummaryButton sale={s}/></td></tr>)}
       </Table>{!contemplated.length&&<Empty/>}
     </Panel>}
     {report&&reportType==='contemplated'&&<SettlementReport sales={contemplated} state={state}/>}
