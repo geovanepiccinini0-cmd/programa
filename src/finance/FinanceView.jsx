@@ -6,7 +6,7 @@ import { Field, Amount, Panel, Table, Empty, Kpis } from './ui.jsx';
 
 const categories=['Tráfego pago','Conteúdo e marketing','Ferramentas e CRM','Operação','Despesa direta da venda','Retirada pessoal','Outros'];
 export default function FinanceView({state,commit,run,saving,month,setMonth}) {
-  const [tab,setTab]=useState(new URLSearchParams(window.location.search).has('historicas')?'receipts':'map'),[product,setProduct]=useState('Todos'),[measure,setMeasure]=useState('expected'),[selected,setSelected]=useState(null);
+  const [tab,setTab]=useState(()=>typeof window!=='undefined'&&new URLSearchParams(window.location.search).has('historicas')?'receipts':'map'),[product,setProduct]=useState('Todos'),[measure,setMeasure]=useState('expected'),[selected,setSelected]=useState(null);
   const [receipt,setReceipt]=useState(null),[pocket,setPocket]=useState(null),[allocation,setAllocation]=useState(null);
   const [expense,setExpense]=useState(null),[opening,setOpening]=useState(null);
   const [budget,setBudget]=useState(null);
