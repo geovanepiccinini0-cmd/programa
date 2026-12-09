@@ -126,6 +126,7 @@ export function saleAmounts(sale) {
   if (sale.status !== 'confirmed') return { gross: null, office: null, own: null };
   return { gross: sale.gross, office: sale.office, own: sale.own };
 }
+export const commissionReceipts = state => [...state.receipts, ...(state.historicalReceipts || [])];
 export const netPaid = (state, saleId, installmentId) => state.receipts.filter(r => r.saleId === saleId && (!installmentId || r.installmentId === installmentId)).reduce((sum, r) => sum + (r.type === 'refund' ? -r.amount : r.amount), 0);
 export function confirmSale(input, state) {
   const sale = { ...input };
@@ -242,7 +243,7 @@ export function mapSaleMonths(state, startMonth, length = 12, product = 'Todos')
 }
 export function cash(state, asOf = businessDate()) {
   const from = state.opening?.date || '0000-01-01';
-  const received = state.receipts.filter(r => r.date >= from && r.date <= asOf).reduce((n, r) => n + (r.type === 'refund' ? -r.amount : r.amount), 0);
+  const received = commissionReceipts(state).filter(r => r.date >= from && r.date <= asOf).reduce((n, r) => n + (r.type === 'refund' ? -r.amount : r.amount), 0);
   const spent = state.expenses.filter(e => e.paidAt && e.paidAt >= from && e.paidAt <= asOf).reduce((n, e) => n + e.amount, 0);
   const withdrawn = state.expenses.filter(e => e.category === 'Retirada pessoal' && e.paidAt && e.paidAt >= from && e.paidAt <= asOf).reduce((n, e) => n + e.amount, 0);
   const reserved = state.pockets.reduce((n, p) => n + pocketBalance(state, p.id), 0);
@@ -285,11 +286,11 @@ export function forecast(state, startMonth, count = 6) {
   return { current, rows, overdueIn: installments(state).filter(p => p.due < today).reduce((n, p) => n + p.balance, 0), overdueOut: state.expenses.filter(e => !e.paidAt && e.due < today).reduce((n, e) => n + e.amount, 0) };
 }
 export function channelResults(state, month) {
-  const channels = [...new Set([...state.sales.map(s => s.channel || 'Não informado'), ...state.expenses.filter(e => e.channel).map(e => e.channel)])];
+  const channels = [...new Set([...state.sales.map(s => s.channel || 'Não informado'), ...state.expenses.filter(e => e.channel).map(e => e.channel), ...(state.historicalReceipts || []).map(r => r.channel || 'Não informado')])];
   return channels.map(channel => {
     const sales = state.sales.filter(s => s.status === 'confirmed' && (s.channel || 'Não informado') === channel && monthOf(s.soldAt) === month);
     const spent = state.expenses.filter(e => e.channel === channel && e.paidAt && monthOf(e.paidAt) === month).reduce((n, e) => n + e.amount, 0);
-    const received = state.receipts.filter(r => monthOf(r.date) === month && (state.sales.find(s => s.id === r.saleId)?.channel || 'Não informado') === channel).reduce((n, r) => n + (r.type === 'refund' ? -r.amount : r.amount), 0);
+    const received = commissionReceipts(state).filter(r => monthOf(r.date) === month && (r.channel || state.sales.find(s => s.id === r.saleId)?.channel || 'Não informado') === channel).reduce((n, r) => n + (r.type === 'refund' ? -r.amount : r.amount), 0);
     return { channel, count: sales.length, credit: sales.reduce((n, s) => n + (s.credit || 0), 0), own: sales.reduce((n, s) => n + (s.own || 0), 0), received, spent };
   });
 }
